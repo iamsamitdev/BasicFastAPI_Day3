@@ -5,6 +5,33 @@ my_fastapi/build/
 my_fastapi/dist/
 my_fastapi/wheels/
 my_fastapi/*.egg-info
+fastapi-db/__pycache__/
+fastapi-db/*.py[oc]
+fastapi-db/alembic/versions/*.pyc
+fastapi-db/app/db/__pycache__/
+fastapi-db/app/models/__pycache__/
+fastapi-db/app/api/__pycache__/
+fastapi-db/app/core/__pycache__/
+fastapi-db/app/schemas/__pycache__/
+fastapi-db/app/crud/__pycache__/
+fastapi-db/app/services/__pycache__/
 
 # Virtual environments
 my_fastapi/.venv
+fastapi-db/.venv
+
+# Environment files
+my_fastapi/.env
+fastapi-db/.env
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+# Logs
+*.log
+logs/
+# Database files
+*.sqlite3
+*.db

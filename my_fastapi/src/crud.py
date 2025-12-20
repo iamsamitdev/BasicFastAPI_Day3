@@ -89,14 +89,15 @@ def update_product(product_id: int, update_data: ProductUpdate):
     for index, product in enumerate(fake_db): # enumerate เพื่อให้ได้ index ด้วย
         if product["id"] == product_id:
             # Copy ข้อมูลเดิมมา แล้วทับด้วยข้อมูลใหม่เฉพาะที่ส่งมา
-            stored_item_model = Product(**product) # ** เพื่อแตก Dict เป็น keyword arguments
-            update_data_dict = update_data.model_dump(exclude_unset=True)
-            updated_item = stored_item_model.model_copy(update=update_data_dict)
+            stored_item_model = Product(**product) # (**) เพื่อแตก Dict เป็น keyword arguments
+            update_data_dict = update_data.model_dump(exclude_unset=True) # เตรียมข้อมูลใหม่ กรองค่าว่างทิ้ง
+            updated_item = stored_item_model.model_copy(update=update_data_dict) # สร้างอ็อบเจ็กต์ใหม่โดยทับข้อมูล
             
             # บันทึกลง DB
-            fake_db[index] = updated_item.model_dump()
+            fake_db[index] = updated_item.model_dump() # แปลง Pydantic เป็น Dict แล้วเก็บ
             return updated_item
-            
+
+    # ถ้าหาไม่เจอ ให้โยน Error 404 และ detail ว่า "Product not found"  
     raise HTTPException(status_code=404, detail="Product not found")
 
 
@@ -105,6 +106,7 @@ def update_product(product_id: int, update_data: ProductUpdate):
 def delete_product(product_id: int):
     for index, product in enumerate(fake_db):
         if product["id"] == product_id:
-            fake_db.pop(index)
+            fake_db.pop(index) # ลบสินค้าออกจาก DB
             return {"message": "Product deleted successfully"}
+    # ถ้าหาไม่เจอ ให้โยน Error 404
     raise HTTPException(status_code=404, detail="Product not found")
