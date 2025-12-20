@@ -53,7 +53,7 @@
 
 3. ติดตั้งไลบรารีที่จำเป็น
    ```bash
-   uv add fastapi uvicorn sqlalchemy asyncpg alembic pydantic pydantic-settings cryptography scalar-fastapi
+   uv add fastapi uvicorn sqlalchemy asyncpg alembic pydantic pydantic[email] pydantic-settings cryptography scalar-fastapi
     ```
 อธิบายแพ็กเกจที่ติดตั้ง:
     - `fastapi`: Framework สำหรับสร้าง API
@@ -62,6 +62,7 @@
     - `asyncpg`: ไลบรารีสำหรับเชื่อมต่อกับ PostgreSQL แบบอะซิงโครนัส
     - `alembic`: เครื่องมือสำหรับจัดการการเปลี่ยนแปลงโครงสร้างฐานข้อมูล (migrations)
     - `pydantic`: ไลบรารีสำหรับการตรวจสอบและจัดการข้อมูล
+    - `pydantic[email]`: ส่วนขยายของ Pydantic สำหรับการตรวจสอบอีเมล
     - `pydantic-settings`: ส่วนขยายของ Pydantic สำหรับการจัดการการตั้งค่า อ่านค่าจาก environment variables
     - `cryptography`: ไลบรารีสำหรับการเข้ารหัสข้อมูล
     - `scalar-fastapi`: เครื่องมือเสริมสำหรับ FastAPI
@@ -349,7 +350,7 @@ from pydantic import BaseModel, EmailStr
 # Shared properties
 class UserBase(BaseModel):
     email: Optional[EmailStr] = None
-    fist_name: Optional[str] = None
+    first_name: Optional[str] = None
     last_name: Optional[str] = None
     is_active: Optional[bool] = True
 
@@ -430,7 +431,10 @@ async def get_users(db: AsyncSession, skip: int = 0, limit: int = 100):
 async def create_user(db: AsyncSession, user: UserCreate):
     fake_hashed_password = user.password + "notreallyhashed"
     db_user = User(
-        email=user.email, hashed_password=fake_hashed_password, full_name=user.full_name
+        email=user.email, 
+        hashed_password=fake_hashed_password, 
+        first_name=user.first_name,
+        last_name=user.last_name
     )
     db.add(db_user)
     await db.commit()  # ต้อง await ตอน commit
@@ -600,11 +604,6 @@ app = FastAPI(title="My FastAPI App")
 
 # นำ Router ทั้งหมดมาแปะที่ /api/v1
 app.include_router(api_router, prefix="/api/v1")
-
-# สร้างเส้นทาง (route) สำหรับ root endpoint
-@app.get("/")
-def read_root():
-    return {"message": "Hello FastAPI with uv!"}
 
 
 # เส้นทาง API สำหรับดู Scalar API reference
